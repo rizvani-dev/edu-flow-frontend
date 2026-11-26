@@ -7,12 +7,31 @@ const escapeHtml = (value = '') =>
     .replace(/'/g, '&#39;');
 
 const printHtmlDocument = (title, body, { autoPrint = true, fullScreen = false } = {}) => {
-  const windowFeatures = fullScreen ? undefined : 'width=1100,height=900';
-  const printWindow = window.open('', '_blank', windowFeatures);
+  const printFrame = autoPrint && !fullScreen ? document.createElement('iframe') : null;
+  let printWindow;
+
+  if (printFrame) {
+    printFrame.title = title;
+    printFrame.setAttribute('aria-hidden', 'true');
+    printFrame.tabIndex = -1;
+    printFrame.style.position = 'fixed';
+    printFrame.style.left = '-10000px';
+    printFrame.style.top = '0';
+    printFrame.style.width = '100vw';
+    printFrame.style.height = '100vh';
+    printFrame.style.border = '0';
+    document.body.appendChild(printFrame);
+    printWindow = printFrame.contentWindow;
+  } else {
+    printWindow = window.open('', '_blank', fullScreen ? undefined : 'width=1100,height=900');
+  }
 
   if (!printWindow) {
-    throw new Error('Popup blocked. Please allow popups to export the document.');
+    printFrame?.remove();
+    throw new Error('Unable to open the print preview.');
   }
+
+  printFrame?.contentWindow?.addEventListener('afterprint', () => printFrame.remove(), { once: true });
 
   const html = `<!DOCTYPE html>
     <html>

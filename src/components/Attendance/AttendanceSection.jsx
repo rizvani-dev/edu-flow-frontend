@@ -424,7 +424,7 @@ const handleExcelUpload = async () => {
         teacherName: teacher?.name || student?.teacher_name || "Class Teacher",
       });
     } catch (error) {
-      toast.error("Pop-up Blocked! Please click the 'Always Allow' icon in your browser address bar to view the PDF.");
+      toast.error(error.message || "Failed to print attendance report.");
     }
   };
 
